@@ -356,7 +356,7 @@ body { background: radial-gradient(120% 60% at 50% -10%, var(--brand-soft), tran
 .mark { width: 30px; height: 30px; display: block; filter: drop-shadow(0 4px 10px rgba(229, 72, 127, .28)); }
 .mark svg { width: 100%; height: 100%; display: block; }
 .exit { background: var(--surface); box-shadow: var(--shadow); color: var(--ink); }
-main { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .view { gap: 18px; }
 h1 { font-size: 30px; letter-spacing: -0.03em; }
 .section-title { margin: 0; padding: 0 2px; font-size: 13px; text-transform: none; }
@@ -387,15 +387,14 @@ h1 { font-size: 30px; letter-spacing: -0.03em; }
 button.trust.link { justify-content: center; text-align: center; padding: 4px 0 0; align-items: center; font-size: 13px; gap: 6px; }
 button.trust.link svg { color: var(--muted); width: 16px; height: 16px; margin: 0; }
 
-/* floating tab bar */
-nav.tabs { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100% - 28px)); border-radius: 28px; padding: 0; background: color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 0 0 1px var(--line), 0 14px 36px rgba(42, 33, 82, .16); }
-nav.tabs .in { padding: 6px; }
-nav.tabs button { padding: 6px 2px; border-radius: 22px; gap: 2px; font-size: 11px; transition: background .2s ease, color .2s ease; }
-nav.tabs button svg { padding: 0; width: 24px; height: 24px; background: none !important; }
-nav.tabs button[aria-current="page"] { background: var(--brand-soft); }
-nav.tabs .badge { top: 5px; }
-.toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-.nudge { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* tab bar: flush with the bottom of the screen, solid so nothing shows through */
+nav.tabs { background: var(--surface); box-shadow: 0 -1px 0 var(--line); }
+nav.tabs .in { grid-template-columns: repeat(5, 1fr); padding: 6px 4px 2px; }
+nav.tabs button { padding: 4px 0 6px; gap: 3px; font-size: 10.5px; letter-spacing: -0.01em; transition: color .2s ease; }
+nav.tabs button svg { width: 52px; height: 30px; padding: 4px 14px; border-radius: 999px; transition: background .2s ease; }
+nav.tabs .badge { top: 3px; left: calc(50% + 7px); }
+.toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.nudge { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
 /* feature pages */
 .back { width: 40px; height: 40px; justify-content: center; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); font-size: 0; gap: 0; color: var(--ink); padding: 0; margin-bottom: -6px; }
@@ -418,6 +417,8 @@ nav.tabs .badge { top: 5px; }
 /* live map */
 .card.map-card { padding: 0; overflow: hidden; position: relative; }
 .map { height: 56vh; min-height: 300px; max-height: 560px; background: var(--surface-2); }
+[data-view="map"] .map { height: calc(100dvh - 330px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 340px; max-height: 640px; }
+.round-add.soft { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .map-msg { position: absolute; left: 12px; right: 12px; bottom: 12px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
 .map-msg[hidden] { display: none; }
 .pin-wrap { width: 46px; height: 52px; display: grid; place-items: center; cursor: pointer; }
@@ -487,6 +488,39 @@ nav.tabs .badge { top: 5px; }
 .pick3 button:active { transform: scale(.96); }
 .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: -4px; }
 .presets button { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 650; color: var(--ink); cursor: pointer; }
+.chat-head { display: flex; align-items: center; gap: 12px; }
+.chat-head .back { margin: 0; flex: none; }
+.chat-head .t { flex: 1; min-width: 0; }
+.chat-head .t b { display: block; font-size: 18px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view[data-view="chat"]:not([hidden]) { min-height: calc(100dvh - 176px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.chat-log { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; justify-content: flex-end; }
+.msg { max-width: 82%; padding: 9px 14px; border-radius: 18px 18px 18px 6px; background: var(--surface); box-shadow: var(--shadow); align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.msg.me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.msg-day { align-self: center; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 2px; }
+.msg-meta { font-size: 11px; color: var(--muted); align-self: flex-end; margin-top: -2px; }
+.msg-meta.them { align-self: flex-start; }
+.chat-empty { align-self: center; text-align: center; max-width: 280px; margin: auto 0; }
+.chat-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; }
+.chat-quick::-webkit-scrollbar { display: none; }
+.chat-quick button { flex: none; border: 0; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.chat-form { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; align-items: center; background: var(--bg); padding: 8px 0 10px; margin: -6px 0 -10px; z-index: 5; }
+.chat-form input { flex: 1; min-width: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); padding-inline: 18px; }
+.chat-form .round-add { flex: none; box-shadow: none; }
+.chat-form .round-add .i { transform: rotate(180deg); }
+button.person { width: 100%; background: none; border-width: 0 0 1px; border-style: solid; border-color: var(--line); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.person:last-child { border-bottom-width: 0; }
+.person .t .last { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person.new .t b, .person.new .t .last { font-weight: 700; color: var(--ink); }
+.unread { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--sos); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.mycode { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 18px; padding: 12px; box-shadow: var(--shadow); }
+.mycode .qr { width: 104px; height: 104px; flex: none; background: #fff; border-radius: 10px; padding: 4px; }
+.mycode .qr svg { width: 100%; height: 100%; display: block; }
+.mycode .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mycode .code { font-family: var(--mono); font-size: 21px; font-weight: 700; letter-spacing: .14em; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.rename { display: flex; gap: 8px; }
+.rename input { flex: 1; min-width: 0; }
+.rename .btn { flex: none; }
+.cc-head .edit { margin-left: auto; background: var(--surface-2); border: 0; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .codein { font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; text-align: center; font-size: 20px !important; }
 @keyframes sheetUp { from { transform: translateY(100%); } }
 @keyframes fadeIn { from { opacity: 0; } }
@@ -535,6 +569,8 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   <symbol id="i-home" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 4 6"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
   <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></symbol>
@@ -622,8 +658,18 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   <section class="view" data-view="circle" hidden>
     <div class="page-head"><h1>Your circle</h1><button class="round-add" type="button" id="addOpen" data-action="add-open" aria-label="Add people" hidden><svg class="i"><use href="#i-plus"/></svg></button></div>
 
+    <div class="card safe" id="inviteCard" hidden>
+      <h2 id="inviteTitle">You're invited</h2>
+      <p class="small" id="inviteText"></p>
+      <div class="stack" id="inviteApp" hidden>
+        <a class="btn primary block" id="inviteGet" href="https://getshecurity.com/download" target="_blank" rel="noopener">Get the free app</a>
+        <a class="btn block" id="inviteOpen" href="#" hidden>I have the app: open it</a>
+        <p class="xs muted" id="inviteCodeLine"></p>
+      </div>
+    </div>
+
     <div class="card brand" id="netJoin" hidden>
-      <h2>Build your safety network</h2>
+      <h2 id="netJoinTitle">Build your safety network</h2>
       <p class="small">Invite the people you trust. When you press SOS, miss a check-in or walk home, they're alerted on their phones and can see where you are. You'll do the same for them.</p>
       <label class="f">Your first name<span class="hint">This is what your circle sees.</span><input type="text" id="jnName" maxlength="40" autocomplete="given-name"></label>
       <label class="f">Your mobile number (optional)<span class="hint">So your circle can call you from an alert.</span><input type="tel" id="jnPhone" maxlength="24" placeholder="+31 6 1234 5678" autocomplete="tel"></label>
@@ -647,9 +693,8 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
         <button class="btn primary block" type="button" id="pushBtn" data-action="push-on">Turn on alerts</button>
       </div>
 
-      <div class="seg three" role="tablist" aria-label="Circle">
+      <div class="seg" role="tablist" aria-label="Circle">
         <button type="button" role="tab" data-seg="now" aria-selected="true">Now</button>
-        <button type="button" role="tab" data-seg="map" aria-selected="false">Map</button>
         <button type="button" role="tab" data-seg="people" aria-selected="false">Circles</button>
       </div>
 
@@ -662,6 +707,11 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
         <div class="faces" id="wholeFaces"></div>
         <div class="bubbles" id="wholeBubbles"></div>
         <div class="aud-wrap" id="sosAudWrap" hidden><b>When I press SOS, alert</b><div class="aud" data-aud="sos"></div></div>
+      </div>
+
+      <div id="chatWrap" hidden>
+        <span class="section-title">Messages</span>
+        <div class="card" id="chatList" style="margin-top:16px;gap:0"></div>
       </div>
 
       <div>
@@ -685,7 +735,21 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
 
       </div>
 
-      <div class="pane view" data-pane="map" hidden>
+      <div class="pane view" data-pane="people" hidden>
+        <div id="circleList" class="view"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="view" data-view="map" hidden>
+    <div class="page-head"><h1>Map</h1><button class="round-add soft" type="button" id="mapFit" data-action="map-fit" aria-label="Show everyone" hidden><svg class="i"><use href="#i-target"/></svg></button></div>
+    <div class="card brand" id="mapJoin" hidden>
+      <h2>See your circle on the map</h2>
+      <p class="small">Set up your circle first. Then you can follow each other live here, and when someone presses SOS the map takes you to her.</p>
+      <button class="btn primary block" type="button" data-go="circle">Set up my circle</button>
+    </div>
+    <div id="mapArea" class="view" hidden>
         <div class="card map-card"><div id="map" class="map" aria-label="Map of your circle"></div><p class="map-msg small" id="mapMsg" hidden></p></div>
         <div class="card stack" id="mapPeople"></div>
         <div class="card stack">
@@ -696,12 +760,24 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
           </div>
           <p class="xs muted">Only people in your circle can see it. During an SOS your circle always sees where you are, if you allow it under SOS settings.</p>
         </div>
-      </div>
+          </div>
+  </section>
 
-      <div class="pane view" data-pane="people" hidden>
-        <div id="circleList" class="view"></div>
-      </div>
+  <!-- MESSAGES -->
+  <section class="view" data-view="chat" hidden>
+    <div class="chat-head">
+      <button class="back" type="button" data-go="circle" aria-label="Back"><svg class="i"><use href="#i-back"/></svg>Back</button>
+      <span class="avatar" id="chatAvatar"></span>
+      <div class="t"><b id="chatName"></b><span class="small muted" id="chatSub"></span></div>
+      <a class="btn sm" id="chatCall" hidden>Call</a>
     </div>
+    <div class="aud-f" id="chatAudWrap" hidden><span>Send to</span><div class="aud" data-aud="chat"></div></div>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="chat-quick" id="chatQuick"></div>
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <input type="text" id="chatText" maxlength="1000" placeholder="Write a message" aria-label="Write a message" enterkeyhint="send">
+      <button class="round-add" type="submit" aria-label="Send"><svg class="i"><use href="#i-back"/></svg></button>
+    </form>
   </section>
 
   <!-- PLANS -->
@@ -993,6 +1069,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   <div class="in">
     <button type="button" data-go="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Home</button>
     <button type="button" data-go="circle"><svg class="i"><use href="#i-people"/></svg>Circle<span class="badge" id="circleBadge" hidden></span></button>
+    <button type="button" data-go="map"><svg class="i"><use href="#i-map"/></svg>Map</button>
     <button type="button" data-go="help"><svg class="i"><use href="#i-help"/></svg>Help lines</button>
     <button type="button" data-go="me"><svg class="i"><use href="#i-me"/></svg>You</button>
   </div>
@@ -1012,6 +1089,10 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     <div class="stack" data-apane="invite">
       <div class="aud-f" id="invAudWrap"><span>Invite them to</span><div class="aud" data-aud="invite"></div></div>
       <p class="small muted" id="invHint">You'll be in each other's circle: you look out for them, they look out for you.</p>
+      <div class="mycode" id="myCode" hidden>
+        <div class="qr" id="myQr" aria-hidden="true"></div>
+        <div class="t"><span class="xs muted">Together now? Let them scan this, or give them your code</span><button type="button" class="code" id="myCodeText" data-action="code-copy" aria-label="Copy my code"></button><span class="xs muted">Tap the code to copy it</span></div>
+      </div>
       <button class="btn primary block" type="button" data-action="invite-to">Send an invite</button>
     </div>
     <div class="stack" data-apane="new" hidden>
@@ -1276,6 +1357,8 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   function getLocation(ms) {
     return new Promise(function (resolve) {
       if (PREVIEW || !navigator.geolocation) return resolve(null);
+      // already following her (map sharing, a walk): that position is fresh enough
+      if (watch.pos && Date.now() - watch.at < 30000) return resolve(watch.pos);
       var done = false, t = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 9000);
       try {
         navigator.geolocation.getCurrentPosition(function (p) { if (done) return; done = true; clearTimeout(t); resolve({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) }); },
@@ -1289,7 +1372,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   // ---------- network (Supabase) ----------
   // Circles (circles-v3.sql): everyone has one big circle, always two-way. Small circles are her own lists,
   // picked from her big circle; only she sees them. The database keeps these rules, the app just shows them.
-  var net = { sb: null, ready: false, me: null, profile: null, v3: false, main: null, links: [], since: {}, circles: [], people: {}, feed: [], responses: {}, live: [], plans: [], channel: null, error: null };
+  var net = { sb: null, ready: false, me: null, profile: null, v3: false, main: null, links: [], since: {}, circles: [], people: {}, feed: [], responses: {}, live: [], plans: [], msgs: [], chatOn: false, channel: null, chatChannel: null, error: null };
   function netOn() { return net.ready && net.me && net.profile; }
   // her big circle, or the people of one of her small circles
   function mates(cid) {
@@ -1306,7 +1389,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   // who gets it: null is her whole circle, or one of her small circles that still exists
   function audOf(key) { var id = (state.aud || {})[key] || null; return id && circleById(id) ? id : null; }
   function audName(cid) { var c = cid && circleById(cid); return c ? c.name : T("Everyone"); }
-  function setAud(key, id) { state.aud = Object.assign({}, state.aud || {}); state.aud[key] = id || null; save(); renderAud(); if (key === "map" && mapShareOn()) setMapShare(true); }
+  function setAud(key, id) { state.aud = Object.assign({}, state.aud || {}); state.aud[key] = id || null; save(); renderAud(); if (key === "map" && mapShareOn()) setMapShare(true); if (key === "chat") renderChat(); }
   function renderAud() {
     var list = smallCircles();
     document.querySelectorAll(".aud[data-aud]").forEach(function (box) {
@@ -1329,6 +1412,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   function renderInviteHint() {
     var h = $("invHint"); if (!h) return;
     var c = state.inviteTo && circleById(state.inviteTo);
+    renderMyCode();
     h.textContent = c ? T("They join {circle}. You'll also be in each other's circle, and they can put you in one of theirs.", { circle: c.name }) : T("You'll be in each other's circle: you look out for them, they look out for you.");
   }
 
@@ -1345,9 +1429,10 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     }).catch(function () { net.error = "offline"; renderNet(); });
   }
   function refreshAll() {
-    return Promise.all([loadProfile(), loadCircles()]).then(function () { return Promise.all([loadFeed(), loadLive(), loadPlans()]); }).then(function () {
+    return Promise.all([loadProfile(), loadCircles()]).then(function () { return Promise.all([loadFeed(), loadLive(), loadPlans(), loadMessages()]); }).then(function () {
+      net.error = null;
       if (state.pendingJoin && net.profile) { var code = state.pendingJoin; state.pendingJoin = null; save(); return joinCircle(code); }
-    }).then(renderNet).catch(function (e) { net.error = (e && e.message) || "offline"; renderNet(); });
+    }).then(function () { subscribeChat(); renderNet(); }).catch(function (e) { net.error = (e && e.message) || "offline"; renderNet(); });
   }
   function loadProfile() {
     return net.sb.from("profiles").select("*").eq("id", net.me).maybeSingle().then(function (r) { if (r.error) throw r.error; net.profile = r.data; });
@@ -1427,6 +1512,11 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
       .on("postgres_changes", { event: "*", schema: "public", table: "circle_members" }, circlesChanged)
       .subscribe();
   }
+  // messages have their own channel, so alerts keep arriving on phones whose database has no messages yet
+  function subscribeChat() {
+    if (!net.sb || net.chatChannel || !net.chatOn) return;
+    net.chatChannel = net.sb.channel("chat").on("postgres_changes", { event: "*", schema: "public", table: "messages" }, onMessage).subscribe();
+  }
   var circlesChanged = debounce(function () { loadCircles().then(function () { return Promise.all([loadFeed(), loadLive(), loadPlans()]); }).then(renderNet).catch(function () {}); }, 700);
   function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
   function notify(type, alertId) {
@@ -1440,6 +1530,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     if (PREVIEW) { toast(T("Works in the live app.")); return; }
     if (!net.sb) { toast(T("Can't reach the network. Check your connection.")); return; }
     $("jnName").disabled = true;
+    var invitedBy = !!state.pendingJoin;
     net.sb.auth.signInAnonymously().then(function (r) {
       if (r.error) throw r.error;
       net.me = r.data.user.id;
@@ -1447,17 +1538,30 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     }).then(function (r) {
       if (r && r.error) throw r.error;
       return refreshAll();
-    }).then(function () { subscribe(); toast(T("Welcome, {name}", { name: name })); })
+    }).then(function () { subscribe(); if (!invitedBy) toast(T("Welcome, {name}", { name: name })); })
       .catch(function (e) { toast(/anonymous/i.test(e.message || "") ? T("The network is still being switched on. Try again later.") : T("Couldn't join: {reason}", { reason: e.message || T("connection problem") })); })
       .then(function () { $("jnName").disabled = false; });
   }
   function createCircle() {
     var n = $("ccName").value.trim(); if (!n) { toast(T("Give your circle a name.")); return; }
     if (PREVIEW) { toast(T("Works in the live app.")); return; }
+    if (circleNamed(n)) { toast(T("You already have a circle with this name.")); return; }
     net.sb.rpc("create_circle", { p_name: n }).then(function (r) {
       if (r.error) throw r.error; $("ccName").value = ""; closeAdd();
       return loadCircles().then(function () { renderNet(); setSeg("people"); openCircleSheet(r.data.id); });
-    }).catch(function (e) { toast(e.message || T("Couldn't create the circle.")); });
+    }).catch(function (e) { toast(e.message ? T(e.message) : T("Couldn't create the circle.")); });
+  }
+  function circleNamed(n, except) { n = (n || "").trim().toLowerCase(); return net.circles.filter(function (c) { return c !== except && c.name.trim().toLowerCase() === n; })[0] || null; }
+  function renameCircle(c, name) {
+    name = (name || "").trim();
+    if (!name) { toast(T("Give your circle a name.")); return Promise.resolve(false); }
+    if (name === c.name) return Promise.resolve(true);
+    if (circleNamed(name, c)) { toast(T("You already have a circle with this name.")); return Promise.resolve(false); }
+    if (PREVIEW) { c.name = name.slice(0, 40); renderNet(); return Promise.resolve(true); }
+    return net.sb.rpc("rename_circle", { p_circle: c.id, p_name: name }).then(function (r) {
+      if (r.error) throw r.error;
+      return loadCircles().then(function () { renderNet(); toast(T("Renamed to {circle}", { circle: name.slice(0, 40) })); return true; });
+    }).catch(function (e) { toast(e.message ? T(e.message) : T("Couldn't rename the circle.")); return false; });
   }
   function joinCircle(code) {
     code = (code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
@@ -1474,7 +1578,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
         // she may put the person who invited her in one of her own small circles
         if (net.circles.length) openPlace(c.owner_id);
       });
-    }).catch(function (e) { toast(e.message || T("Couldn't join.")); });
+    }).catch(function (e) { toast(e.message ? T(e.message) : T("Couldn't join.")); });
   }
   // "Put Mia in one of your small circles?" right after joining
   function openPlace(person) {
@@ -1522,7 +1626,11 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     net.sb.from("circles").delete().eq("id", c.id).then(function (r) {
       if (r.error) throw r.error;
       if (state.inviteTo === c.id) state.inviteTo = null;
-      Object.keys(state.aud || {}).forEach(function (k) { if (state.aud[k] === c.id) state.aud[k] = null; }); save();
+      Object.keys(state.aud || {}).forEach(function (k) { if (state.aud[k] === c.id) state.aud[k] = null; });
+      if (state.mapShare && state.mapShare.to === c.id) state.mapShare = null;
+      save();
+      if (state.sharingTo === c.id && !state.sharingSos) stopSharing(true);
+      renderMapShare();
       toast(T("{circle} deleted. Everyone in it stays in your circle.", { circle: c.name })); return loadCircles();
     }).then(renderNet).catch(function (e) { toast(e.message); });
   }
@@ -1579,7 +1687,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   }
 
   // live location: an SOS, a walk, a missed check-in, or her own choice on the map ("share my location")
-  var watch = { id: null, last: 0, pos: null };
+  var watch = { id: null, last: 0, pos: null, at: 0 };
   var MAP_FOREVER = 30 * 86400000;
   function mapShareOn() { var s = state.mapShare; return !!(s && (s.forever || s.until > Date.now())); }
   function mapShareUntil() { var s = state.mapShare; return s.forever ? Date.now() + MAP_FOREVER : s.until; }
@@ -1605,7 +1713,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     try {
       watch.id = navigator.geolocation.watchPosition(function (p) {
         watch.pos = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) };
-        state.lastLoc = watch.pos; drawMe();
+        watch.at = Date.now(); state.lastLoc = watch.pos; drawMe();
         if (Date.now() - watch.last < 15000) return;
         pushLoc();
       }, function () {}, { enableHighAccuracy: true, maximumAge: 10000 });
@@ -1756,6 +1864,195 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     $("plPost").textContent = mine ? T("Update my plans") : T("Share with my circle");
   }
 
+  // ---------- messages: one to one with anyone in her circle, or one message to a whole circle ----------
+  var chat = { to: null, group: false, want: null };
+  function loadMessages() {
+    var since = new Date(Date.now() - 60 * 86400000).toISOString();
+    return net.sb.from("messages").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(500).then(function (r) {
+      if (r.error) {
+        // the database has no messages yet (circles-v4.sql): the app simply shows no chat
+        if (/messages|relation|schema cache|does not exist/i.test(r.error.message || "") || r.status === 404) { net.chatOn = false; net.msgs = []; }
+        return;
+      }
+      net.chatOn = true; net.msgs = (r.data || []).reverse();
+    }, function () {});
+  }
+  function onMessage(p) {
+    var m = p.new && p.new.id ? p.new : null;
+    if (p.eventType === "DELETE") { var gone = p.old && p.old.id; net.msgs = net.msgs.filter(function (x) { return x.id !== gone; }); }
+    else if (m) {
+      var at = -1; net.msgs.forEach(function (x, k) { if (x.id === m.id) at = k; });
+      if (at >= 0) net.msgs[at] = m;
+      else {
+        net.msgs.push(m);
+        if (m.recipient_id === net.me && !blocked(m.sender_id) && net.links.indexOf(m.sender_id) >= 0) {
+          if (chatOpenWith(m.sender_id)) { markRead(m.sender_id); setTimeout(toBottom, 30); }
+          else { vibrate([120, 60, 120]); toast(nameOf(m.sender_id) + ": " + (m.body.length > 70 ? m.body.slice(0, 70) + "…" : m.body)); }
+        }
+      }
+    }
+    renderChats();
+  }
+  function chatWith(id) { return net.msgs.filter(function (m) { return m.sender_id === id && m.recipient_id === net.me || m.sender_id === net.me && m.recipient_id === id; }); }
+  function unreadOf(id) { return net.msgs.filter(function (m) { return m.sender_id === id && m.recipient_id === net.me && !m.read_at; }).length; }
+  function unreadAll() { return netOn() && net.chatOn ? mates().reduce(function (n, id) { return n + unreadOf(id); }, 0) : 0; }
+  function chatVisible() { var v = document.querySelector('.view[data-view="chat"]'); return !!(v && !v.hidden) && !document.hidden; }
+  function chatOpenWith(id) { return chatVisible() && !chat.group && chat.to === id; }
+  function toBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
+  function markRead(id) {
+    var had = false;
+    net.msgs.forEach(function (m) { if (m.sender_id === id && m.recipient_id === net.me && !m.read_at) { m.read_at = new Date().toISOString(); had = true; } });
+    if (had && !PREVIEW && net.sb) net.sb.rpc("chat_read", { p_from: id }).then(function () {}, function () {});
+    return had;
+  }
+  function openChat(id) {
+    if (!net.chatOn || net.links.indexOf(id) < 0) return;
+    chat.to = id; chat.group = false; closeInfo(); go("chat");
+  }
+  // one message to everyone, or to one of her small circles
+  function openGroupChat(cid) {
+    if (!net.chatOn) return;
+    chat.group = true; chat.to = null;
+    state.aud = Object.assign({}, state.aud || {}); state.aud.chat = cid && circleById(cid) ? cid : null; save();
+    closeInfo(); go("chat"); renderAud();
+  }
+  function dayText(d) {
+    var t = new Date(), y = new Date(Date.now() - 86400000);
+    return d.toDateString() === t.toDateString() ? T("Today") : d.toDateString() === y.toDateString() ? T("Yesterday") : d.toLocaleDateString(LANG, { weekday: "short", day: "numeric", month: "short" });
+  }
+  var QUICK_MSG = ["I'm home safe", "On my way", "Are you OK?", "Call me when you can", "Where are you?"];
+  function renderChat() {
+    var v = document.querySelector('.view[data-view="chat"]'); if (!v || v.hidden) return;
+    if (!netOn() || !net.chatOn || !chat.group && (net.links.indexOf(chat.to) < 0 || blocked(chat.to))) { go("circle"); return; }
+    var log = $("chatLog"); log.innerHTML = "";
+    $("chatAudWrap").hidden = !chat.group || !smallCircles().length;
+    var call = $("chatCall"); call.hidden = true;
+    if (chat.group) {
+      var cid = audOf("chat"), n = mates(cid).length;
+      $("chatAvatar").innerHTML = '<svg class="i"><use href="#i-people"/></svg>';
+      $("chatName").textContent = cid ? audName(cid) : T("Everyone in your circle");
+      $("chatSub").textContent = n === 1 ? T("1 person gets this") : T("{n} people get this", { n: n });
+      log.appendChild(el("p", "small muted chat-empty", T("Each of them gets your message privately, from you. Their answers come back to you alone.")));
+    } else {
+      var p = net.people[chat.to] || {}, list = chatWith(chat.to), day = "";
+      $("chatAvatar").textContent = initial(p.display_name); $("chatName").textContent = nameOf(chat.to);
+      $("chatSub").textContent = liveOf(chat.to) ? T("Sharing location now") : T("In your circle");
+      if (p.phone) { call.hidden = false; call.href = "tel:" + p.phone.replace(/[^\d+]/g, ""); call.textContent = T("Call"); }
+      if (!list.length) log.appendChild(el("p", "small muted chat-empty", T("Say hi to {name}. Only the two of you can read this.", { name: nameOf(chat.to) })));
+      list.forEach(function (m) {
+        var d = new Date(m.created_at), dt = d.toDateString();
+        if (dt !== day) { day = dt; log.appendChild(el("span", "msg-day", dayText(d))); }
+        var b = el("div", "msg" + (m.sender_id === net.me ? " me" : ""), m.body); b.title = hhmm(d);
+        log.appendChild(b);
+      });
+      var last = list[list.length - 1];
+      if (last) log.appendChild(el("span", "msg-meta" + (last.sender_id === net.me ? "" : " them"), hhmm(new Date(last.created_at)) + (last.sender_id === net.me ? " · " + (last._sending ? T("Sending") : last.read_at ? T("Seen") : T("Sent")) : "")));
+      if (markRead(chat.to)) renderChats(true);
+    }
+    var qk = $("chatQuick");
+    if (!qk.childNodes.length) QUICK_MSG.forEach(function (q) { var b = el("button", null, T(q)); b.type = "button"; b.addEventListener("click", function () { sendMessage(T(q)); }); qk.appendChild(b); });
+  }
+  // the list on the Circle tab, and the dot on the tab
+  function renderChats(skipChat) {
+    var people = netOn() && net.chatOn ? mates() : [];
+    $("chatWrap").hidden = !people.length;
+    $("circleBadge").hidden = !((netOn() ? activeIncoming().length : 0) || unreadAll());
+    if (people.length) {
+      var box = $("chatList"); box.innerHTML = "";
+      if (people.length > 1) {
+        var all = el("button", "person"); all.type = "button";
+        var av = el("span", "avatar"); av.innerHTML = '<svg class="i"><use href="#i-people"/></svg>'; all.appendChild(av);
+        var at = el("div", "t"); at.appendChild(el("b", null, T("Message everyone"))); at.appendChild(el("span", "last", T("One message to your whole circle or a small circle"))); all.appendChild(at);
+        all.addEventListener("click", function () { openGroupChat(null); });
+        box.appendChild(all);
+      }
+      people.map(function (id) { var l = chatWith(id); return { id: id, last: l[l.length - 1] || null, un: unreadOf(id) }; })
+        .sort(function (a, b) { return (b.last ? new Date(b.last.created_at).getTime() : 0) - (a.last ? new Date(a.last.created_at).getTime() : 0) || nameOf(a.id).localeCompare(nameOf(b.id)); })
+        .forEach(function (r) {
+          var b = el("button", "person" + (r.un ? " new" : "")); b.type = "button";
+          b.appendChild(el("span", "avatar", initial(nameOf(r.id))));
+          var t = el("div", "t"); t.appendChild(el("b", null, nameOf(r.id)));
+          t.appendChild(el("span", "last", r.last ? (r.last.sender_id === net.me ? T("You") + ": " : "") + r.last.body : T("Tap to write a message")));
+          b.appendChild(t);
+          if (r.un) b.appendChild(el("span", "unread", String(r.un))); else if (r.last) b.appendChild(el("span", "xs muted", ago(r.last.created_at)));
+          b.addEventListener("click", function () { openChat(r.id); });
+          box.appendChild(b);
+        });
+    }
+    if (!skipChat) renderChat();
+  }
+  function sendMessage(text) {
+    text = (text || "").trim().slice(0, 1000); if (!text) return;
+    if (PREVIEW) { toast(T("Works in the live app.")); return; }
+    if (!netOn() || !net.chatOn) return;
+    var group = chat.group, to = group ? mates(audOf("chat")) : [chat.to];
+    if (!to.length) { toast(T("Nobody is in this circle yet.")); return; }
+    var temp = null;
+    if (!group) { temp = { id: "tmp" + Date.now(), sender_id: net.me, recipient_id: chat.to, body: text, created_at: new Date().toISOString(), read_at: null, _sending: true }; net.msgs.push(temp); renderChats(); toBottom(); }
+    $("chatText").value = "";
+    net.sb.from("messages").insert(to.map(function (id) { return { recipient_id: id, body: text }; })).select().then(function (r) {
+      if (r.error) throw r.error;
+      var rows = r.data || [];
+      net.msgs = net.msgs.filter(function (m) { return m !== temp; });
+      rows.forEach(function (m) { if (!net.msgs.some(function (x) { return x.id === m.id; })) net.msgs.push(m); });
+      net.msgs.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+      net.sb.functions.invoke("notify", { body: { type: "message", message_ids: rows.map(function (m) { return m.id; }) } }).then(function () {}, function () {});
+      if (group) { toast(rows.length === 1 ? T("Sent to 1 person") : T("Sent to {n} people", { n: rows.length })); go("circle"); setSeg("now"); renderChats(); }
+      else { renderChats(); toBottom(); }
+    }).catch(function (e) {
+      net.msgs = net.msgs.filter(function (m) { return m !== temp; });
+      if (!$("chatText").value) $("chatText").value = text;
+      var msg = (e && e.message) || "";
+      if (/row-level security/i.test(msg)) { toast(T("You can only message people in your circle.")); loadCircles().then(renderNet, function () {}); }
+      else toast(/sending a lot/i.test(msg) ? T(msg) : T("Couldn't send. Check your connection and try again."));
+      renderChats();
+    });
+  }
+  $("chatForm").addEventListener("submit", function (e) { e.preventDefault(); sendMessage($("chatText").value); $("chatText").focus(); });
+
+  // ---------- an invite link: who invited her, and where to get the app when she opened it in a browser ----------
+  var invited = { code: null, info: null };
+  function standalone() { try { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } }
+  function renderInvite(joined) {
+    var card = $("inviteCard"), code = state.pendingJoin;
+    if (!code || joined || PREVIEW) { card.hidden = true; $("netJoinTitle").textContent = T("Build your safety network"); return; }
+    card.hidden = false;
+    var inf = invited.code === code ? invited.info : null;
+    $("inviteTitle").textContent = inf && inf.name ? T("{name} invited you", { name: inf.name }) : T("You're invited");
+    $("inviteText").textContent = inf && inf.circle ? T("Join {circle} and you're in each other's circle: you look out for each other.", { circle: inf.circle }) : T("Join and you're in each other's circle: you look out for each other.");
+    var browser = !NATIVE && !standalone();
+    $("inviteApp").hidden = !browser;
+    if (browser) {
+      $("inviteOpen").hidden = !isIOS(); $("inviteOpen").href = "shecurity://shecurity.app/app/#join-" + code;
+      $("inviteCodeLine").textContent = T("Once the app is on your phone, tap the invite link again, or enter the code {code} under Circle, +, I have a code.", { code: code });
+    }
+    $("netJoinTitle").textContent = browser ? T("Or join here in your browser") : T("Add your name to join");
+    if (invited.code !== code && net.sb) {
+      invited.code = code; invited.info = null;
+      net.sb.rpc("invite_info", { p_code: code }).then(function (r) { if (!r.error && r.data) { invited.info = r.data; renderInvite(netOn()); } }, function () {});
+    }
+  }
+  // her own code, big, with a QR code to scan when they're together
+  var qrLoading = null;
+  function loadQr() {
+    if (window.qrcode) return Promise.resolve();
+    if (!qrLoading) qrLoading = new Promise(function (ok, bad) { var sc = document.createElement("script"); sc.src = "vendor/qrcode.js"; sc.onload = ok; sc.onerror = function () { qrLoading = null; bad(); }; document.head.appendChild(sc); });
+    return qrLoading;
+  }
+  function renderMyCode() {
+    var box = $("myCode"); if (!box || $("addSheet").hidden) return;
+    var c = state.inviteTo && circleById(state.inviteTo), code = c ? c.invite_code : net.main && net.main.invite_code;
+    box.hidden = !code; if (!code) return;
+    $("myCodeText").textContent = code;
+    if (box.getAttribute("data-code") === code) return;
+    box.setAttribute("data-code", code); $("myQr").innerHTML = "";
+    loadQr().then(function () {
+      if (box.getAttribute("data-code") !== code) return;
+      var q = window.qrcode(0, "M"); q.addData(appUrl() + "#join-" + code); q.make();
+      $("myQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); $("myQr").hidden = false;
+    }, function () { $("myQr").hidden = true; });
+  }
+
   // push notifications
   function urlB64(b) { var p = "=".repeat((4 - b.length % 4) % 4), s = (b + p).replace(/-/g, "+").replace(/_/g, "/"), raw = atob(s), out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
   function nativePush() { try { return !!(window.ShecurityNative && ShecurityNative.pushAvailable()); } catch (e) { return false; } }
@@ -1772,7 +2069,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   function saveIosToken(t) {
     if (!t || typeof t !== "string" || /ERROR/.test(t)) throw new Error(T("Couldn't turn on alerts. Check your connection and try again."));
     var old = state.fcmToken; state.fcmToken = t; state.iosPush = true; save();
-    var q = net.sb.from("push_subscriptions").upsert({ endpoint: "fcm:" + t, user_id: net.me, p256dh: "fcm", auth: "fcm" });
+    var q = net.sb.from("push_subscriptions").upsert({ endpoint: "fcm:" + t, user_id: net.me, p256dh: "fcm", auth: "ios" });
     if (old && old !== t) q = q.then(function (r) { net.sb.from("push_subscriptions").delete().eq("endpoint", "fcm:" + old).then(function () {}); return r; });
     return q;
   }
@@ -1782,7 +2079,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
       var t = e.detail;
       if (state.iosPush && netOn() && typeof t === "string" && t && !/ERROR/.test(t) && t !== state.fcmToken) saveIosToken(t).then(function () {}, function () {});
     });
-    window.addEventListener("push-notification-click", function () { route("circle"); });
+    window.addEventListener("push-notification-click", function () { route("circle"); setSeg("now"); });
   }
   function pushSupported() { return nativePush() || iosPush() || (!NATIVE && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window); }
   // in the store app, alerts come through Firebase: the phone gives a token, saved like a web push subscription
@@ -1790,7 +2087,8 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     var t = ""; try { t = ShecurityNative.pushToken(); } catch (e) {}
     if (!t) { if (tries > 0) return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return saveNativeToken(tries - 1); }); throw new Error(T("Couldn't turn on alerts. Check your connection and try again.")); }
     state.fcmToken = t; save();
-    return net.sb.from("push_subscriptions").upsert({ endpoint: "fcm:" + t, user_id: net.me, p256dh: "fcm", auth: "fcm" });
+    var quiet = false; try { quiet = typeof ShecurityNative.quietPush === "function" && !!ShecurityNative.quietPush(); } catch (e) {}
+    return net.sb.from("push_subscriptions").upsert({ endpoint: "fcm:" + t, user_id: net.me, p256dh: "fcm", auth: quiet ? "quiet" : "fcm" });
   }
   function pushState() {
     if (PREVIEW) return Promise.resolve("example");
@@ -1845,11 +2143,13 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   };
   function kindText(a) { var k = KIND[a.kind]; if (!k) return nameOf(a.sender_id) + " · " + a.kind; return a.sender_id === net.me ? T(k[2]) : T(k[1], { name: nameOf(a.sender_id) }); }
   var RESP = { seen: "{name} has seen it", on_my_way: "{name} is on the way", calling: "{name} is calling", called_police: "{name} called emergency services" };
-  function respText(r) { return T(RESP[r.response] || "{name}", { name: nameOf(r.user_id) }); }
+  var RESP_ME = { seen: "You've seen it", on_my_way: "You're on the way", calling: "You're calling", called_police: "You called emergency services" };
+  function respText(r) { return r.user_id === net.me && RESP_ME[r.response] ? T(RESP_ME[r.response]) : T(RESP[r.response] || "{name}", { name: nameOf(r.user_id) }); }
 
   function renderNet() {
     syncWatch();
     var joined = netOn();
+    renderInvite(joined);
     $("netJoin").hidden = joined || !!net.error && !PREVIEW;
     $("netOffline").hidden = !(net.error && !joined && !PREVIEW);
     $("netArea").hidden = !joined;
@@ -1876,7 +2176,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
       $("pushText").textContent = T(s === "denied" ? "Allow notifications for Shecurity in your phone settings, then come back." : s === "ios-install" ? "On iPhone, alerts work once Shecurity is on your home screen: tap Share, then Add to Home Screen, and open it from there." : s === "ios-open" ? "When someone in your circle needs help, Shecurity sounds an alarm while it's open. Alerts when the app is closed are coming in an update." : s === "unsupported" ? "This phone can't show alerts yet." : "So your phone tells you when someone in your circle needs help, even when the app is closed.");
       btn.hidden = s === "denied" || s === "ios-install" || s === "unsupported" || s === "ios-open";
     });
-    if (!joined) { $("homeCircle").hidden = true; renderIncoming(); return; }
+    if (!joined) { $("homeCircle").hidden = true; renderIncoming(); renderChats(); return; }
 
     renderPlans();
 
@@ -1919,6 +2219,8 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     renderAud();
     renderIncoming();
     renderMap();
+    renderChats();
+    if (chat.want && net.chatOn && net.links.indexOf(chat.want) >= 0) { var w = chat.want; chat.want = null; openChat(w); }
   }
   function flashCard(id, scroll) {
     var card = $(id); if (!card) return;
@@ -1986,7 +2288,8 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
       var t = el("div"); var h = el("h2", null, p.display_name || T("Someone")); h.id = "infoTitle"; t.appendChild(h); t.appendChild(el("span", "small muted", T("In your circle"))); top.appendChild(t);
       box.appendChild(top);
       var acts = el("div", "row");
-      if (p.phone) { var c = el("a", "btn primary", T("Call")); c.href = "tel:" + p.phone.replace(/[^\d+]/g, ""); acts.appendChild(c); }
+      if (net.chatOn) { var ms = el("button", "btn primary", T("Message")); ms.type = "button"; ms.addEventListener("click", function () { openChat(m); }); acts.appendChild(ms); }
+      if (p.phone) { var c = el("a", net.chatOn ? "btn" : "btn primary", T("Call")); c.href = "tel:" + p.phone.replace(/[^\d+]/g, ""); acts.appendChild(c); }
       if (liveOf(m)) { var mp = el("button", "btn", T("Show on the map")); mp.type = "button"; mp.addEventListener("click", function () { closeInfo(); openMap(m); }); acts.appendChild(mp); }
       if (acts.childNodes.length) box.appendChild(acts);
       box.appendChild(el("b", "small", T("Small circles")));
@@ -2002,15 +2305,28 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   }
   // one small circle: tick who's in it, invite someone new, delete
   function openCircleSheet(id) {
-    openInfo(function () {
+    var editing = false;
+    openInfo(function render() {
+      // a refresh while she is typing a new name keeps what she typed
+      var typed = editing && $("renameIn") ? $("renameIn").value : null, hadFocus = document.activeElement && document.activeElement.id === "renameIn";
       var c = circleById(id), box = $("infoCard"); box.innerHTML = "";
       if (!c) { closeInfo(); return; }
       box.appendChild(el("span", "grab"));
-      var hd = el("div", "cc-head"); hd.style.setProperty("--cc", circleColor(c)); hd.appendChild(el("span", "ring")); var h = el("h2", null, c.name); h.id = "infoTitle"; hd.appendChild(h); box.appendChild(hd);
+      var hd = el("div", "cc-head"); hd.style.setProperty("--cc", circleColor(c)); hd.appendChild(el("span", "ring")); var h = el("h2", null, c.name); h.id = "infoTitle"; hd.appendChild(h);
+      if (!editing && (net.v3 || PREVIEW)) { var ed = el("button", "edit", T("Rename")); ed.type = "button"; ed.addEventListener("click", function () { editing = true; render(); var x = $("renameIn"); if (x) { x.focus(); x.select(); } }); hd.appendChild(ed); }
+      box.appendChild(hd);
+      if (editing) {
+        var f = el("form", "rename"), inp = el("input"); inp.type = "text"; inp.id = "renameIn"; inp.maxLength = 40; inp.value = typed != null ? typed : c.name; if (hadFocus) setTimeout(function () { inp.focus(); }, 0); inp.setAttribute("aria-label", T("Circle name"));
+        var sv = el("button", "btn primary", T("Save")); sv.type = "submit";
+        f.appendChild(inp); f.appendChild(sv);
+        f.addEventListener("submit", function (e) { e.preventDefault(); renameCircle(c, inp.value).then(function (ok) { if (ok) { editing = false; if (info.render === render) render(); } }); });
+        box.appendChild(f);
+      }
       var people = mates().sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b)); });
       box.appendChild(el("b", "small", T("Who's in it")));
       if (people.length) people.forEach(function (m) { box.appendChild(checkRow(nameOf(m), null, c.members.indexOf(m) >= 0, function (on) { setInCircle(m, c, on); }, initial(nameOf(m)))); });
       else box.appendChild(el("p", "small muted", T("Your circle is empty. Invite someone new below.")));
+      if (net.chatOn && mates(c.id).length) { var mg = el("button", "btn block", T("Message {circle}", { circle: c.name })); mg.type = "button"; mg.addEventListener("click", function () { openGroupChat(c.id); }); box.appendChild(mg); }
       var inv = el("button", "btn primary block", T("Invite someone new")); inv.type = "button"; inv.addEventListener("click", function () { invite(c); }); box.appendChild(inv);
       if (c.invite_code) box.appendChild(el("p", "xs muted", T("Or they enter the code {code}. They'll join {circle} and your circle.", { code: c.invite_code, circle: c.name })));
       var row = el("div", "row");
@@ -2083,7 +2399,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   }
   function renderIncoming() {
     var act = netOn() ? activeIncoming() : [];
-    $("circleBadge").hidden = !act.length;
+    $("circleBadge").hidden = !(act.length || unreadAll());
     [$("incomingCard"), $("incomingCircle")].forEach(function (card) {
       if (!card) return;
       card.innerHTML = ""; card.hidden = !act.length;
@@ -2096,7 +2412,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   // MapLibre (bundled in the app) with free OpenStreetMap tiles from OpenFreeMap; only the tiles need internet
   var MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
   var map = { m: null, loading: null, pins: {}, me: null, focus: null, fitted: false, ok: false, wantSos: false };
-  function mapVisible() { var p = document.querySelector('[data-pane="map"]'), v = document.querySelector('.view[data-view="circle"]'); return !!(p && v && !p.hidden && !v.hidden && netOn()); }
+  function mapVisible() { var v = document.querySelector('.view[data-view="map"]'); return !!(v && !v.hidden && netOn()); }
   function loadMapLib() {
     if (!map.css) { map.css = true; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/maplibre-gl.css"; document.head.appendChild(l); }
     if (window.maplibregl) return Promise.resolve();
@@ -2106,7 +2422,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     });
     return map.loading;
   }
-  function openMap(focusId) { map.focus = focusId || null; go("circle"); setSeg("map"); }
+  function openMap(focusId) { map.focus = focusId || null; go("map"); }
   function mapMsg(t) { var m = $("mapMsg"); if (m) { m.textContent = t; m.hidden = !t; } }
   // who's on the map: anyone in an SOS first (with her live location, or where the alert was sent), then everyone sharing
   function mapPoints() {
@@ -2124,6 +2440,7 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   }
   function renderMap() {
     if (!$("mapPeople")) return;
+    var on = netOn(); $("mapJoin").hidden = on || (!!net.error && !PREVIEW); $("mapArea").hidden = !on; $("mapFit").hidden = !on;
     renderMapShare(); renderMapPeople();
     if (!mapVisible()) return;
     if (!navigator.onLine && !map.ok) mapMsg(T("The map needs an internet connection. You can still open places in your maps app below."));
@@ -2230,11 +2547,18 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
       { user_id: "mia", place: "Heading home from the station", with_whom: null, message: null, lat: null, lng: null, created_at: iso(5), expires_at: new Date(now + 3600000).toISOString() }
     ];
     net.responses = { f3: [{ user_id: "me", response: "calling" }, { user_id: "lena", response: "on_my_way" }] };
+    net.chatOn = true;
+    net.msgs = [
+      { id: "d1", sender_id: "mia", recipient_id: "me", body: T("Leaving the station now"), created_at: iso(9), read_at: iso(8) },
+      { id: "d2", sender_id: "me", recipient_id: "mia", body: T("Text me when you're home"), created_at: iso(8), read_at: iso(7) },
+      { id: "d3", sender_id: "mia", recipient_id: "me", body: T("I'm home safe"), created_at: iso(1), read_at: null },
+      { id: "d4", sender_id: "me", recipient_id: "mom", body: T("Call me when you can"), created_at: iso(200), read_at: iso(190) }
+    ];
     renderNet();
   }
 
   // ---------- navigation ----------
-  var TABS = { home: "home", circle: "circle", help: "help", me: "me", plan: "circle", widget: "home" };
+  var TABS = { home: "home", circle: "circle", map: "map", help: "help", me: "me", plan: "circle", chat: "circle", widget: "home" };
   function go(view) {
     var sh = document.getElementById("addSheet"); if (sh) sh.hidden = true;
     document.querySelectorAll(".view[data-view]").forEach(function (v) { v.hidden = v.getAttribute("data-view") !== view; });
@@ -2242,9 +2566,11 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     document.querySelectorAll("nav.tabs button").forEach(function (b) { if (b.getAttribute("data-go") === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     window.scrollTo(0, 0);
     if (view === "me") renderMe();
+    if (view === "map") renderMap();
     if (view === "circle" && net.sb && netOn()) Promise.all([loadFeed(), loadLive(), loadPlans()]).then(renderNet);
     if (view === "plan") renderPlanForm();
     if (view === "widget") renderWidgetGuide();
+    if (view === "chat") { renderChat(); toBottom(); }
   }
 
   // ---------- SOS ----------
@@ -2284,9 +2610,17 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
     var callLater = function () { if (share.call && urgent && !PREVIEW) { step("st-call", T("Calling {number}", { number: emergencyNo() }), "done"); setTimeout(function () { location.href = "tel:" + emergencyNo(); }, 400); } };
     if (PREVIEW) { step("st-loc", T("Location found") + " (" + T("example") + ")", "done"); step("st-net", T("{n} people alerted", { n: 3 }) + " (" + T("example") + ")", "done"); step("st-live", T("Your circle can follow you on the map for 1 hour") + " (" + T("example") + ")", "done"); if (share.audio) step("st-audio", T("Recording sound for your circle") + " (" + T("example") + ")", "done"); return; }
     if (!networked) callLater();
-    Promise.all([getLocation(), getBattery()]).then(function (r) {
+    // her circle is alerted within a few seconds, even when the phone is slow to find where she is:
+    // the live location follows by itself, and the text message gets the location as soon as it's there
+    var quickLoc = networked && share.location && share.live && kind !== "location";
+    Promise.all([getLocation(quickLoc ? 4000 : 9000), getBattery()]).then(function (r) {
       var loc = r[0], bat = r[1];
-      step("st-loc", loc ? T("Location found") : T("Couldn't find your location"), loc ? "done" : "fail");
+      step("st-loc", loc ? T("Location found") : quickLoc ? T("Still finding your location") : T("Couldn't find your location"), loc ? "done" : quickLoc ? "" : "fail");
+      if (!loc && quickLoc) getLocation(20000).then(function (l2) {
+        if ($("sosSheet").hidden) return;
+        step("st-loc", l2 ? T("Location found") : T("Couldn't find your location"), l2 ? "done" : "fail");
+        if (l2) setSosMessage(head + "\n" + locLine(l2) + (bat != null ? "\n" + T("Battery: {n}%", { n: bat }) : "") + "\n" + T("Sent {time} from Shecurity.", { time: hhmm() }));
+      });
       setSosMessage(head + "\n" + locLine(loc) + (bat != null ? "\n" + T("Battery: {n}%", { n: bat }) : "") + "\n" + T("Sent {time} from Shecurity.", { time: hhmm() }));
       if (!networked) return;
       var sLoc = share.location ? loc : null, sBat = share.battery ? bat : null;
@@ -3065,13 +3399,12 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   function setSeg(k) {
     document.querySelectorAll("[data-seg]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-seg") === k ? "true" : "false"); });
     document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== k; });
-    if (k === "map") { renderMap(); var sg = document.querySelector(".seg.three"); if (sg && sg.getBoundingClientRect().top > 120) setTimeout(function () { sg.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
   }
   function addPane(k) {
     document.querySelectorAll("[data-addpane]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-addpane") === k ? "true" : "false"); });
     document.querySelectorAll("[data-apane]").forEach(function (p) { p.hidden = p.getAttribute("data-apane") !== k; });
   }
-  function openAdd(k) { addPane(k || "invite"); $("addSheet").hidden = false; if (k === "new") setTimeout(function () { $("ccName").focus(); }, 250); }
+  function openAdd(k) { addPane(k || "invite"); $("addSheet").hidden = false; renderMyCode(); if (k === "new") setTimeout(function () { $("ccName").focus(); }, 250); }
   function closeAdd() { $("addSheet").hidden = true; }
   document.addEventListener("click", function (e) {
     var sg = e.target.closest("[data-seg]"); if (sg) { setSeg(sg.getAttribute("data-seg")); return; }
@@ -3094,8 +3427,10 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
       case "call-decline": case "call-end": endCall(); break;
       case "sos-widen": widenSos(); break;
       case "invite-to": inviteTo(); break;
+      case "map-fit": map.focus = null; fitAll(); break;
       case "add-open": openAdd(a.getAttribute("data-pane")); break;
       case "add-close": closeAdd(); break;
+      case "code-copy": copy($("myCodeText").textContent); break;
       case "place-close": $("placeSheet").hidden = true; break;
       case "info-close": closeInfo(); break;
       case "practice-sos": openPractice(); break;
@@ -3186,12 +3521,19 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   function route(h) {
     h = (h || "").replace(/^#/, "");
     if (!h) return false;
-    if (/^join-/i.test(h)) return false;
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    // an invite link tapped while the app is already open
+    if (/^join-/i.test(h)) {
+      var code = h.slice(5); go("circle");
+      if (netOn()) joinCircle(code); else { state.pendingJoin = code; save(); renderNet(); }
+      return true;
+    }
+    // a message notification: straight to that conversation
+    if (/^m-[0-9a-f-]{36}$/i.test(h)) { chat.want = h.slice(2).toLowerCase(); go("circle"); setSeg("now"); renderNet(); return true; }
     if (h === "sos") { go("home"); startCountdown(); return true; }
     if (h === "fakecall-now") { $("fcDelay").value = "5"; scheduleCall(); return true; }
     if (/^q-/.test(h) && QUICK[h.slice(2)]) { QUICK[h.slice(2)].run(); return true; }
-    if (h === "circle" || h === "map") { go("circle"); map.wantSos = true; setTimeout(function () { map.wantSos = false; }, 20000); if (h === "map") setSeg("map"); renderIncoming(); return true; }
+    if (h === "circle" || h === "map") { go(h); map.wantSos = true; setTimeout(function () { map.wantSos = false; }, 20000); renderIncoming(); return true; }
     if (["walk", "timer", "fakecall", "help", "me", "places", "ride", "date", "record", "plan", "widget"].indexOf(h) >= 0) { go(h); return true; }
     return false;
   }
@@ -3308,15 +3650,26 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   if (nativePush() && state.fcmToken) setTimeout(function () { try { var t = ShecurityNative.pushToken(); if (t && t !== state.fcmToken && netOn()) saveNativeToken(0).catch(function () {}); } catch (e) {} }, 4000);
   $("sosLink").textContent = PREVIEW ? "https://your-app-address/#sos" : sosLink();
   if (!state.welcomed && !PREVIEW && !state.pendingJoin) openWelcome();
-  if (state.pendingJoin) { go("circle"); if (!PREVIEW) toast(T("Add your name to join the circle you were invited to.")); }
+  if (state.pendingJoin) go("circle");
   else route(hash);
   setTimeout(function () {
     if (!netOn()) return;
+    // iPhones that turned alerts on before messages existed: mark the saved token once
+    if (IOS_APP && state.iosPush && state.fcmToken && !state.pushTagged) { try { saveIosToken(state.fcmToken).then(function (r) { if (!r || !r.error) { state.pushTagged = true; save(); } }, function () {}); } catch (e) {} }
     if (state.sharingUntil > Date.now()) startSharing((state.sharingUntil - Date.now()) / 60000, state.sharingNote, state.sharingTo, state.sharingSos);
     else if (mapShareOn()) startSharing((mapShareUntil() - Date.now()) / 60000, "", state.mapShare.to);
     else if (state.mapShare) { state.mapShare = null; save(); }
   }, 2500);
   setInterval(function () { if (netOn() && !document.hidden) { loadLive().then(renderNet); } }, 60000);
+  // back from the background, or back online: the phone may have missed things, so read everything again
+  var lastWake = Date.now();
+  function wake() {
+    if (document.hidden || PREVIEW || !net.sb || !net.me || Date.now() - lastWake < 8000) return;
+    lastWake = Date.now(); refreshAll();
+  }
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("online", function () { lastWake = 0; wake(); });
+  window.addEventListener("focus", wake);
 })();
 </script>
 <!--APP-END-->

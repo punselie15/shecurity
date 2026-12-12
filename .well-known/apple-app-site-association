@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["9KBA2P9ZP2.io.github.punselie15.shecurity"],
+        "components": [
+          { "/": "/app", "comment": "Invite links (#join-CODE) and alerts open the Shecurity app" },
+          { "/": "/app/*" }
+        ]
+      }
+    ]
+  }
+}
