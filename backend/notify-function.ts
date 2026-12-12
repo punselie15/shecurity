@@ -1,5 +1,5 @@
 // Sends push notifications to a user's safety circle when they raise an alert,
-// and to the alert's sender when someone in the circle responds.
+// to the alert's sender when someone in the circle responds, and to the people she writes a message to.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -51,7 +51,7 @@ async function fcmAccessToken(sa: { client_email: string; private_key: string })
   fcmAuth = { token: j.access_token, until: Date.now() + (j.expires_in || 3600) * 1000 };
   return fcmAuth.token;
 }
-async function sendFcm(token: string, msg: { title: string; body: string; tag: string; urgent: boolean }) {
+async function sendFcm(token: string, msg: { title: string; body: string; tag: string; urgent: boolean; route?: string; kind?: string }) {
   const raw = Deno.env.get("FCM_SERVICE_ACCOUNT");
   if (!raw) return 0; // Firebase not set up yet
   const sa = JSON.parse(raw);
@@ -60,7 +60,7 @@ async function sendFcm(token: string, msg: { title: string; body: string; tag: s
     headers: { Authorization: "Bearer " + await fcmAccessToken(sa), "Content-Type": "application/json" },
     body: JSON.stringify({ message: {
       token,
-      data: { title: msg.title, body: msg.body, tag: String(msg.tag), route: "circle" },
+      data: { title: msg.title, body: msg.body, tag: String(msg.tag), route: msg.route || "circle", kind: msg.kind || "alert" },
       android: { priority: "high", ttl: "3600s" },
       apns: { headers: { "apns-priority": "10" }, payload: { aps: { alert: { title: msg.title, body: msg.body }, sound: "default", "interruption-level": msg.urgent ? "time-sensitive" : "active" } } },
     } }),
@@ -79,37 +79,54 @@ Deno.serve(async (req) => {
     if (authErr || !who?.user) return json({ error: "not signed in" }, 401);
     const me = who.user.id;
 
-    const { type, alert_id } = await req.json();
-    const { data: alert } = await admin.from("alerts").select("*").eq("id", alert_id).maybeSingle();
-    if (!alert) return json({ error: "alert not found" }, 404);
-
-    // who gets this alert: her big circle, or one of her small circles. The database decides (circles-v3.sql).
-    const { data: aud } = await admin.rpc("alert_audience", { p_alert: alert.id });
-    const mateIds = [...new Set(((aud || []) as unknown[]).map((x) => typeof x === "string" ? x : Object.values(x as Record<string, string>)[0]))];
+    const { type, alert_id, message_ids } = await req.json();
 
     let recipients: string[] = [];
     let title = "", body = "", urgent = false;
+    let tag = "", route = "circle", kind = "alert";
+    // a message is quiet: phones that would ring it like an alarm don't get it (see quiet() below)
+    const bodies: Record<string, string> = {};
 
-    if (type === "alert") {
-      if (alert.sender_id !== me) return json({ error: "not your alert" }, 403);
-      if (alert.notified_at) return json({ sent: 0, note: "already sent" });
-      const make = ALERT_TEXT[alert.kind];
-      if (!make) return json({ sent: 0, note: "no notification for this kind" });
+    if (type === "message") {
+      const ids = (Array.isArray(message_ids) ? message_ids : []).filter((x) => typeof x === "string").slice(0, 60);
+      if (!ids.length) return json({ sent: 0 });
+      // the database checks they are hers, fresh, unread and to people in her circle (circles-v4.sql)
+      const { data: rows } = await admin.rpc("message_push", { p_sender: me, p_ids: ids });
+      for (const r of (rows || []) as { recipient_id: string; body: string }[]) bodies[r.recipient_id] = r.body;
+      recipients = Object.keys(bodies);
       const { data: p } = await admin.from("profiles").select("display_name").eq("id", me).maybeSingle();
-      [title, body, urgent] = make(p?.display_name || "Someone in your circle", alert.message || "");
-      recipients = mateIds.filter((id) => id !== me);
-      await admin.from("alerts").update({ notified_at: new Date().toISOString() }).eq("id", alert.id);
-    } else if (type === "response") {
-      if (!mateIds.includes(me) || alert.sender_id === me) return json({ error: "not in this circle" }, 403);
-      const { data: r } = await admin.from("alert_responses").select("response").eq("alert_id", alert.id).eq("user_id", me).maybeSingle();
-      if (!r) return json({ error: "no response" }, 400);
-      const { data: p } = await admin.from("profiles").select("display_name").eq("id", me).maybeSingle();
-      title = `${p?.display_name || "Someone"} ${RESPONSE_TEXT[r.response] || "responded"}`;
-      body = "Open Shecurity to see who's responding.";
-      urgent = true;
-      recipients = [alert.sender_id];
+      title = p?.display_name || "Someone in your circle";
+      tag = "m-" + me; route = "m-" + me; kind = "message";
     } else {
-      return json({ error: "unknown type" }, 400);
+      const { data: alert } = await admin.from("alerts").select("*").eq("id", alert_id).maybeSingle();
+      if (!alert) return json({ error: "alert not found" }, 404);
+      tag = alert.id;
+
+      // who gets this alert: her big circle, or one of her small circles. The database decides (circles-v3.sql).
+      const { data: aud } = await admin.rpc("alert_audience", { p_alert: alert.id });
+      const mateIds = [...new Set(((aud || []) as unknown[]).map((x) => typeof x === "string" ? x : Object.values(x as Record<string, string>)[0]))];
+
+      if (type === "alert") {
+        if (alert.sender_id !== me) return json({ error: "not your alert" }, 403);
+        if (alert.notified_at) return json({ sent: 0, note: "already sent" });
+        const make = ALERT_TEXT[alert.kind];
+        if (!make) return json({ sent: 0, note: "no notification for this kind" });
+        const { data: p } = await admin.from("profiles").select("display_name").eq("id", me).maybeSingle();
+        [title, body, urgent] = make(p?.display_name || "Someone in your circle", alert.message || "");
+        recipients = mateIds.filter((id) => id !== me);
+        await admin.from("alerts").update({ notified_at: new Date().toISOString() }).eq("id", alert.id);
+      } else if (type === "response") {
+        if (!mateIds.includes(me) || alert.sender_id === me) return json({ error: "not in this circle" }, 403);
+        const { data: r } = await admin.from("alert_responses").select("response").eq("alert_id", alert.id).eq("user_id", me).maybeSingle();
+        if (!r) return json({ error: "no response" }, 400);
+        const { data: p } = await admin.from("profiles").select("display_name").eq("id", me).maybeSingle();
+        title = `${p?.display_name || "Someone"} ${RESPONSE_TEXT[r.response] || "responded"}`;
+        body = "Open Shecurity to see who's responding.";
+        urgent = true;
+        recipients = [alert.sender_id];
+      } else {
+        return json({ error: "unknown type" }, 400);
+      }
     }
 
     if (!recipients.length) return json({ sent: 0 });
@@ -121,17 +138,22 @@ Deno.serve(async (req) => {
     const { data: subject } = await admin.rpc("get_app_secret", { p_name: "vapid_subject" });
     webpush.setVapidDetails(subject || "mailto:hello@shecurity.app", pub, priv);
 
-    const payload = JSON.stringify({ title, body, tag: alert.id, urgent, url: "./#circle" });
+    // Store apps ring every push like an alarm unless they say they can show a quiet one:
+    // the app saves auth "ios" or "quiet" with its token when it can. Web push is always fine.
+    const quiet = (s: { endpoint: string; auth: string }) => !s.endpoint.startsWith("fcm:") || s.auth === "ios" || s.auth === "quiet";
+    const text = (s: { user_id: string }) => kind === "message" ? (bodies[s.user_id] || "").slice(0, 140) : body;
     let sent = 0;
     const failures: number[] = [];
     await Promise.all(subs.map(async (s) => {
+      if (kind === "message" && !quiet(s)) return;
       try {
         if (s.endpoint.startsWith("fcm:")) {
-          const code = await sendFcm(s.endpoint.slice(4), { title, body, tag: alert.id, urgent });
+          const code = await sendFcm(s.endpoint.slice(4), { title, body: text(s), tag, urgent, route, kind });
           if (code === 200) { sent++; return; }
           if (code === 0) return;
           throw Object.assign(new Error("fcm"), { statusCode: code === 404 || code === 400 ? 410 : code });
         }
+        const payload = JSON.stringify({ title, body: text(s), tag, urgent, url: "./#" + route });
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, {
           TTL: 3600,
           urgency: urgent ? "high" : "normal",
