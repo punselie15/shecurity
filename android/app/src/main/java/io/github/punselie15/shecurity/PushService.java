@@ -24,7 +24,7 @@ import java.util.Map;
  * Without google-services.json in the build, Firebase is not set up and this stays switched off.
  */
 public class PushService extends FirebaseMessagingService {
-    static final String PREFS = "push", CHANNEL = "circle-alerts";
+    static final String PREFS = "push", CHANNEL = "circle-alerts", MESSAGES = "circle-messages";
 
     static boolean available(Context c) {
         return !FirebaseApp.getApps(c).isEmpty();
@@ -54,7 +54,8 @@ public class PushService extends FirebaseMessagingService {
         String route = d.containsKey("route") ? d.get("route") : "circle";
         if (route == null || !route.matches("[A-Za-z0-9_-]{1,40}")) route = "circle";
         String tag = d.containsKey("tag") ? d.get("tag") : "alert";
-        show(this, title, body, route, tag);
+        if ("message".equals(d.get("kind"))) showMessage(this, title, body, route, tag);
+        else show(this, title, body, route, tag);
     }
 
     static void show(Context c, String title, String body, String route, String tag) {
@@ -84,5 +85,30 @@ public class PushService extends FirebaseMessagingService {
                 .setAutoCancel(true)
                 .setContentIntent(pi);
         nm.notify(tag, 1, b.build());
+    }
+
+    /** A message from someone in her circle: a normal notification, never the alarm sound. */
+    static void showMessage(Context c, String title, String body, String route, String tag) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(MESSAGES) == null) {
+            NotificationChannel ch = new NotificationChannel(MESSAGES, "Messages from your circle", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("When someone in your circle writes to you");
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(LauncherActivity.HOME + "#" + route), c, LauncherActivity.class);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, tag.hashCode(), open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, MESSAGES) : new Notification.Builder(c);
+        b.setSmallIcon(R.drawable.ic_notification_icon)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setColor(0xFFE5487F)
+                .setCategory(Notification.CATEGORY_MESSAGE)
+                .setAutoCancel(true)
+                .setContentIntent(pi);
+        nm.notify(tag, 2, b.build());
     }
 }
