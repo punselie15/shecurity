@@ -3647,7 +3647,9 @@ details.set.free > summary .ic { background: var(--pink); color: #fff; }
   if (!PREVIEW && !NATIVE && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
   netInit();
   // Firebase can renew the phone's token; keep the saved one current
-  if (nativePush() && state.fcmToken) setTimeout(function () { try { var t = ShecurityNative.pushToken(); if (t && t !== state.fcmToken && netOn()) saveNativeToken(0).catch(function () {}); } catch (e) {} }, 4000);
+  if (nativePush() && state.fcmToken) setTimeout(function () { try { var t = ShecurityNative.pushToken(); var q = typeof ShecurityNative.quietPush === "function" && !!ShecurityNative.quietPush();
+    // also once after an update that can show messages quietly, so the server starts sending them
+    if (t && (t !== state.fcmToken || (q && !state.quietSaved)) && netOn()) saveNativeToken(0).then(function (r) { if (q && !(r && r.error)) { state.quietSaved = true; save(); } }, function () {}); } catch (e) {} }, 4000);
   $("sosLink").textContent = PREVIEW ? "https://your-app-address/#sos" : sosLink();
   if (!state.welcomed && !PREVIEW && !state.pendingJoin) openWelcome();
   if (state.pendingJoin) go("circle");
