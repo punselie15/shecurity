@@ -305,6 +305,9 @@ public class LauncherActivity extends ComponentActivity {
 
         @JavascriptInterface public boolean pushAvailable() { return PushService.available(LauncherActivity.this); }
 
+        /** Messages arrive on their own quiet channel, so the server may send them to this phone. */
+        @JavascriptInterface public boolean quietPush() { return true; }
+
         @JavascriptInterface public String notifyPermission() {
             if (Build.VERSION.SDK_INT < 33) return "granted";
             return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ? "granted" : "default";
